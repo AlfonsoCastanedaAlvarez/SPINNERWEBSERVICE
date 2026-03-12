@@ -9,58 +9,65 @@ import java.util.List;
 
 import fesa.alfonso.holamundospinnerv1.models.DireccionModel;
 import fesa.alfonso.holamundospinnerv1.models.EstadoModel;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
+import retrofit2.http.GET;
 
 public class CodigoPostalService {
 
-    public void obtenerTodosLosEstados(ApiCallback<List<EstadoModel>> callback) {
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            List<EstadoModel> listaFija = new ArrayList<>();
-            listaFija.add(new EstadoModel(1, "Aguascalientes"));
-            listaFija.add(new EstadoModel(2, "Baja California"));
-            listaFija.add(new EstadoModel(3, "Baja California Sur"));
-            listaFija.add(new EstadoModel(4, "Campeche"));
-            listaFija.add(new EstadoModel(5, "Chiapas"));
-            listaFija.add(new EstadoModel(6, "Chihuahua"));
-            listaFija.add(new EstadoModel(7, "Ciudad de México"));
-            listaFija.add(new EstadoModel(8, "Coahuila"));
-            listaFija.add(new EstadoModel(9, "Colima"));
-            listaFija.add(new EstadoModel(10, "Durango"));
-            listaFija.add(new EstadoModel(11, "Estado de México"));
-            listaFija.add(new EstadoModel(12, "Guanajuato"));
-            listaFija.add(new EstadoModel(13, "Guerrero"));
-            listaFija.add(new EstadoModel(14, "Hidalgo"));
-            listaFija.add(new EstadoModel(15, "Jalisco"));
-            listaFija.add(new EstadoModel(16, "Michoacán"));
-            listaFija.add(new EstadoModel(17, "Morelos"));
-            listaFija.add(new EstadoModel(18, "Nayarit"));
-            listaFija.add(new EstadoModel(19, "Nuevo León"));
-            listaFija.add(new EstadoModel(20, "Oaxaca"));
-            listaFija.add(new EstadoModel(21, "Puebla"));
-            listaFija.add(new EstadoModel(22, "Querétaro"));
-            listaFija.add(new EstadoModel(23, "Quintana Roo"));
-            listaFija.add(new EstadoModel(24, "San Luis Potosí"));
-            listaFija.add(new EstadoModel(25, "Sinaloa"));
-            listaFija.add(new EstadoModel(26, "Sonora"));
-            listaFija.add(new EstadoModel(27, "Tabasco"));
-            listaFija.add(new EstadoModel(28, "Tamaulipas"));
-            listaFija.add(new EstadoModel(29, "Tlaxcala"));
-            listaFija.add(new EstadoModel(30, "Veracruz"));
-            listaFija.add(new EstadoModel(31, "Yucatán"));
-            listaFija.add(new EstadoModel(32, "Zacatecas"));
+    private static final String BASE_URL = "https://utilidades.vmartinez84.xyz/";
 
-            if (callback != null) {
-                callback.onSuccess(listaFija);
-            }
-        }, 2000);
+    private ApiService apiService;
+
+    public CodigoPostalService(){
+
+        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl(BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+
+        apiService = retrofit.create(ApiService.class);
     }
 
-    public void guardarDireccion(DireccionModel direccion, ApiCallback<String> callback) {
-        // Simulamos el envío a un servidor
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            Log.d("CodigoPostalService", "Guardando: " + direccion.toString());
-            if (callback != null) {
-                callback.onSuccess("Dirección guardada correctamente");
+    public void obtenerTodosLosEstados(ApiCallback<List<EstadoModel>> callback){
+
+        Call<List<EstadoModel>> call = apiService.obtenerEstados();
+
+        call.enqueue(new Callback<List<EstadoModel>>() {
+            @Override
+            public void onResponse(Call<List<EstadoModel>> call, Response<List<EstadoModel>> response) {
+
+                if(response.isSuccessful() && response.body()!=null){
+                    callback.onSuccess(response.body());
+                }else{
+                    callback.onError("Error: "+response.code());
+                }
+
             }
-        }, 1500);
+
+            @Override
+            public void onFailure(Call<List<EstadoModel>> call, Throwable t) {
+                callback.onError(t.getMessage());
+            }
+        });
+    }
+
+    public void guardarDireccion(DireccionModel direccion, ApiCallback<String> callback){
+
+        Log.d("DireccionJSON", direccion.toString());
+
+        if(callback != null){
+            callback.onSuccess("Dirección guardada correctamente");
+        }
+    }
+
+    private interface ApiService{
+
+        @GET("api/CodigosPostales/Estados")
+        Call<List<EstadoModel>> obtenerEstados();
+
     }
 }

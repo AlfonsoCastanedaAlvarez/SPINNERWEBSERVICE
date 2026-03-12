@@ -64,6 +64,7 @@ public class MainActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     llenarSpinner(estados);
                     progressBar.setVisibility(ProgressBar.INVISIBLE);
+                    Toast.makeText(MainActivity.this,"Estados cargados correctamente",Toast.LENGTH_SHORT).show();
                 });
             }
 
